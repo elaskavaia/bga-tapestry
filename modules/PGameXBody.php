@@ -2183,7 +2183,7 @@ abstract class PGameXBody extends tapcommon {
                 // decline - no op
                 return true;
             case 601:
-                // no op
+                // no op, kept for games where the old Futurists setup queued it
                 return true;
             case 603:
                 // this removes next benefit from the stack
@@ -9033,12 +9033,12 @@ abstract class PGameXBody extends tapcommon {
         $player_id = $benefit_data["benefit_player_id"];
         $data = $benefit_data["benefit_data"];
 
-        if (($key = array_search($selected_ben, $options)) !== false) {
+        $key = array_search($selected_ben, $options);
+        $this->systemAssertTrue("illegal benefit choice $selected_ben $data " . $benefit_data["benefit_category"], $key !== false);
+        // declining one pick of a multi-pick "or" leaves the others open
+        if ($selected_ben != BE_DECLINE || $op != "or") {
             unset($options[$key]);
             $options = array_values($options);
-        } else {
-            $cat = $benefit_data["benefit_category"];
-            $this->systemAssertTrue("illegal benefit choice $selected_ben $data $cat");
         }
 
         $this->interruptBenefit();

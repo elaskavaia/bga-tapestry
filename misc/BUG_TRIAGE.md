@@ -172,11 +172,15 @@ player count, per the priority section above.
 - [ ] **BGA #249074** - "Futurists can advance on the same track twice". **CONFIRMED** (2026-12-09), 3
       votes, `rules`. Tables 928421757, 955820877 (4p, adj=9, set=7), 952794116 (5p, adj=8, set=8,
       midgame gain). Card text (`description@a4a8`): "you may advance on up to two different tracks by
-      exactly 4 spaces". Test `tests/Bug249074Test.php` `testSameTrackJumpedTwice` (green, pins the
-      bug); `BenefitChoiceTest::testFuturistsSecondChoiceStillOffersTheJumpedTrack` also pins it. Cause:
-      `Futurists::setupCiv` queues 601 between the two choices to remove the first track, but `case
-      601` in `PGameXBody` is a no-op. Fix: make 601 drop the chosen jump from the next "or" row, or
-      queue the second choice after the first resolves.
+      exactly 4 spaces". Cause: `Futurists::setupCiv` queued 601 between the two choices to remove the
+      first track, but `case 601` in `PGameXBody` is a no-op. **FIXED 2026-12-09, not deployed**:
+      `Futurists::setupCiv` queues one `o,151,152,153,154,401` row with quantity 2, and
+      `reinjectCompositeBenefitWithChoiceRemoved` drops the picked track from the second pick; for an
+      "or" row a Decline no longer removes Decline from the remaining pick. 601 stays a no-op for
+      setups already queued. Tests in `BenefitChoiceTest`: `testFuturistsSecondChoiceDropsTheJumpedTrack`,
+      `testFuturistsJumpTwoDifferentTracks`, `testFuturistsDeclineThenJump`,
+      `testDeclineFirstOfAllLeavesTheOtherBenefit`. Client not browser-verified: the prompt now shows
+      "x 2" and no separate second choice row in the breadcrumb.
 
 - [ ] **BGA #258518** - "Testing Fantasies and Futures, and a Standard Game Civ came up at M12". OPEN,
       `rules`. Table 953035630, 2p, adj=9, set=8 (also 951979832, 954546409). By design: b5e23b5 pads

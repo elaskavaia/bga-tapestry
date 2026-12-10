@@ -84,10 +84,11 @@ CONFIRMED by stub probes unless marked; probes in the session scratchpad, rewrit
 - [ ] [rules/P4] Research option (84-91, 97-100) picked from a composite, then Decline in
       `action_research_decision`: the spot is never cleared and leaks. The review says reachable, the
       fix agent said those are never offered inside a choice - verify which first.
-- [ ] [rules/P2] FUTURISTS (adj 4/8) "advance on up to two different tracks": the second
+- [x] [rules/P2] FUTURISTS (adj 4/8) "advance on up to two different tracks": the second
       `o,151..154,401` still offers the track jumped by the first, benefit 601 (meant to remove it,
-      `Futurists::setupCiv`) is a no-op in `awardBenefits`. Pinned by `BenefitChoiceTest`
-      `testFuturistsSecondChoiceStillOffersTheJumpedTrack`.
+      `Futurists::setupCiv`) is a no-op in `awardBenefits`. FIXED 2026-12-09 (BGA #249074): one
+      quantity 2 "or" row, the pick is removed from the second offer. `BenefitChoiceTest`
+      `testFuturistsSecondChoiceDropsTheJumpedTrack`.
 
 OPEN FROM 2026-10-26 (player token control, BGA #252643) - commits 0e96db9, 57718b8, deployed and
 tried (v261101-2149). Plan and rules: PLAN_PLAYER_TOKEN_CONTROL.md, FORMAL_RULES MAP.2-MAP.5.

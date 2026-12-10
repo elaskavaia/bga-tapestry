@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Bga\GameFramework\VisibleSystemException;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . "/Stubs/GameUT.php";
@@ -57,6 +58,15 @@ final class BenefitChoiceTest extends TestCase {
     }
 
     /** Before e9cf09f the coin button's spot 0 was stored as the token choice and the advance asked trackSelect. */
+    /** Only a multi-pick "or" keeps decline open: Urban Planners' "a" row must not ask again after decline. */
+    function testDeclineFirstOfAllLeavesTheOtherBenefit() {
+        $this->queue("a," . BE_URBANPLANNERS_BONUS . "," . BE_DECLINE);
+        $this->takeFirst(BE_DECLINE);
+        $this->resolve(BE_DECLINE);
+
+        $this->assertEquals([(string) BE_URBANPLANNERS_BONUS], $this->game->benefitLabels());
+    }
+
     function testNonTrackFirstThenAdvanceMovesTheOnlyTokenWithoutAsking() {
         $this->queue("a," . BE_GAIN_COIN . "," . BE_ADVANCE_S);
         $this->takeFirst(BE_GAIN_COIN);
@@ -105,8 +115,7 @@ final class BenefitChoiceTest extends TestCase {
 
     function testFuturistsJumpButtonMovesTheChosenTrack() {
         $this->setupFuturists();
-        $jumps = "o,151,152,153,154," . BE_DECLINE;
-        $this->assertEquals([$jumps, "601", $jumps, (string) BE_CONFIRM], $this->game->benefitLabels());
+        $this->assertEquals(["o,151,152,153,154," . BE_DECLINE, (string) BE_CONFIRM], $this->game->benefitLabels());
 
         $this->chooseOne(152, 8);
         $this->resolve(152);
@@ -115,20 +124,31 @@ final class BenefitChoiceTest extends TestCase {
         $this->assertEquals("tech_spot_1_1", $this->tokenLocation(TRACK_EXPLORATION));
     }
 
-    /**
-     * Pins buggy behavior: the rule is "up to two different tracks", and 601 between the two
-     * choices is meant to drop the track already jumped, but it is a no-op, so the second choice
-     * still offers 152. Correct would be "o,151,153,154,401".
-     */
-    function testFuturistsSecondChoiceStillOffersTheJumpedTrack() {
+    /** BGA #249074: "up to two different tracks", so the second choice drops the track already jumped. */
+    function testFuturistsSecondChoiceDropsTheJumpedTrack() {
         $this->setupFuturists();
 
         $this->chooseOne(152, 8);
         $this->resolve(152);
         $this->game->benefitCashed($this->game->getCurrentBenefit(BE_SPOT));
-        $this->resolve(601);
 
-        $this->assertEquals(["o,151,152,153,154," . BE_DECLINE, (string) BE_CONFIRM], $this->game->benefitLabels());
+        $this->assertEquals(["o,151,153,154," . BE_DECLINE, (string) BE_CONFIRM], $this->game->benefitLabels());
+        $this->expectException(VisibleSystemException::class);
+        $this->chooseOne(152, 12);
+    }
+
+    function testFuturistsJumpTwoDifferentTracks() {
+        $this->setupFuturists();
+
+        $this->chooseOne(152, 8);
+        $this->resolve(152);
+        $this->game->benefitCashed($this->game->getCurrentBenefit(BE_SPOT));
+        $this->chooseOne(153, 4);
+        $this->resolve(153);
+
+        $this->assertEquals("tech_spot_2_8", $this->tokenLocation(TRACK_SCIENCE));
+        $this->assertEquals("tech_spot_3_4", $this->tokenLocation(TRACK_MILITARY));
+        $this->assertEquals([(string) BE_SPOT, (string) BE_CONFIRM], $this->game->benefitLabels());
     }
 
     function testFuturistsDeclineThenJumpMovesOnlyTheSecondChoice() {
@@ -136,7 +156,7 @@ final class BenefitChoiceTest extends TestCase {
 
         $this->chooseOne(BE_DECLINE);
         $this->resolve(BE_DECLINE);
-        $this->resolve(601);
+        $this->assertEquals(["o,151,152,153,154," . BE_DECLINE, (string) BE_CONFIRM], $this->game->benefitLabels());
         $this->chooseOne(153, 4);
         $this->resolve(153);
 

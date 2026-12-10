@@ -12,10 +12,8 @@ class Futurists extends AbsCivilization {
         $reason = reason_civ($civ);
         $tokens = [];
         if ($this->game->isAdjustments4or8()) {
-            // May advance tokens 2 tracks
-            $this->game->queueBenefitNormal(["or" => [151, 152, 153, 154, 401]], $player_id, $reason);
-            $this->game->queueBenefitNormal(601, $player_id, $reason); // that suppose to remove track selected by first operation
-            $this->game->queueBenefitNormal(["or" => [151, 152, 153, 154, 401]], $player_id, $reason);
+            // two picks of one "or": each pick drops its track from the next, so the tracks differ
+            $this->game->queueBenefitNormal(["or" => [151, 152, 153, 154, BE_DECLINE]], $player_id, $reason, 2);
             $this->game->queueBenefitNormal(BE_CONFIRM, $player_id, $reason);
         } else {
             // Need to advance tokens 4 spaces
