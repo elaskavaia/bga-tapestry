@@ -128,7 +128,7 @@ predates the last deploy and is therefore live.
 
 ## Bug triage last checked
 
-**2026-12-09 19:11 EST** - only triage BGA reports created/updated after this time; bump this line
+**2026-12-09 20:17 EST** - only triage BGA reports created/updated after this time; bump this line
 to `date` at run start after each run.
 
 Reports untouched since before 2026-11-03 are grandfathered: skip the full Open sweep and do not ask
@@ -148,39 +148,17 @@ player count, per the priority section above.
 
 ### Priority: Adjustment Civilization Pack (adj=8), plus anything proven to hit it
 
-- [ ] **BGA #258818** "Trap error" and **BGA #259708** "Psionics Softlock" - **CONFIRMED** (2026-12-09),
-      both `block`, both solo, adj=9, set=8, Marriage of State and Renaissance keep, Automa level 6 /
-      4. Studio error 804617 `Wrong player 1 for benefit choice` (128 events / 5 users, releases
-      261107-2229 and 261122-0217, the `action_choose_benefit` owner assert); newer 886346 has the same
-      message (14 events, 2026-12-08/09), not checked to be the same path, nor 791584 (same message,
-      45 events). **FIXED 2026-12-09, not deployed**: `effect_endOfConquer` returns for a non-real
-      player after the topple award and middle island checks, so a bot gets no dice, barracks or
-      tapestry 30/31 effects. Test `MapTest::testTheAutomaConquerGainsNoDice` (conquer_bonus 1 and 2).
-      Not done: games already stuck keep the Automa-owned row (dropping bot-owned o/a rows in
-      stBenefitManager would unstick them); `conquer_bonus` is never reset after use. Unchecked:
+- [ ] **Leads left over from the #258818 Automa conquer fix** (shipped in v261210-0216), unverified:
+      `conquer_bonus` is never reset after use (safe today, every human conquer sets it);
       `effect_conquer` asks `isTapestryActive(PLAYER_AUTOMA, 30)` when deciding if the human may trap.
-      After deploy: check 804617, 886346, 791584 have no events on the new release. Cause: the Automa conquer reuses the human's stale `conquer_bonus` and die faces;
-      `effect_endOfConquer` then queues a both-dice gain for PLAYER_AUTOMA, a PSIONICS two-face die
-      makes it an "or" row, `switchPlayer(1)` is a no-op for a bot, so the human is offered it and
-      every pick fails the owner assert; F5 restores the same row. The trap is incidental. Rules
-      support (absence, not a ruling): RULES_AUTOMA.md "Conquer opponent" gives the whole action as
-      "Place an outpost from the Automa's supply on the chosen territory and topple your outpost, or
-      the Automa's outpost if you play a trap." - no dice. Proposed fix: no conquer dice for a
-      non-real player in `effect_endOfConquer`; optionally drop o/a rows owned by a bot in
-      stBenefitManager so stuck games continue.
+      Games already stuck recover with Unblock (`action_unblock` clears the Automa-owned row). Next
+      run: check 804617, 886346 and 791584 (all `Wrong player 1 for benefit choice`) have no events on
+      261210-0216; 886346 and 791584 were never matched to this cause.
 
-- [ ] **BGA #249074** - "Futurists can advance on the same track twice". **CONFIRMED** (2026-12-09), 3
-      votes, `rules`. Tables 928421757, 955820877 (4p, adj=9, set=7), 952794116 (5p, adj=8, set=8,
-      midgame gain). Card text (`description@a4a8`): "you may advance on up to two different tracks by
-      exactly 4 spaces". Cause: `Futurists::setupCiv` queued 601 between the two choices to remove the
-      first track, but `case 601` in `PGameXBody` is a no-op. **FIXED 2026-12-09, not deployed**:
-      `Futurists::setupCiv` queues one `o,151,152,153,154,401` row with quantity 2, and
-      `reinjectCompositeBenefitWithChoiceRemoved` drops the picked track from the second pick; for an
-      "or" row a Decline no longer removes Decline from the remaining pick. 601 stays a no-op for
-      setups already queued. Tests in `BenefitChoiceTest`: `testFuturistsSecondChoiceDropsTheJumpedTrack`,
-      `testFuturistsJumpTwoDifferentTracks`, `testFuturistsDeclineThenJump`,
-      `testDeclineFirstOfAllLeavesTheOtherBenefit`. Client not browser-verified: the prompt now shows
-      "x 2" and no separate second choice row in the breadcrumb.
+- [ ] **Futurists choice UX** (from the #249074 fix, studio table 1017428): the prompt does not show
+      "x 2" or "1 of 2", and after a Decline the second prompt looks identical to the first. The choice
+      also fires during setup, before any income turn is logged, while the card says "At the end of
+      your first income turn"; the fix did not change the timing, not checked whether intended.
 
 - [ ] **BGA #258518** - "Testing Fantasies and Futures, and a Standard Game Civ came up at M12". OPEN,
       `rules`. Table 953035630, 2p, adj=9, set=8 (also 951979832, 954546409). By design: b5e23b5 pads
@@ -206,11 +184,6 @@ player count, per the priority section above.
 - [ ] **BGA #211277** - Urban Planners, second landmark vanished ("attempts to place the landmark which
       is already placed, skipping"). OPEN, 2 votes, `action`. Table 819958960, 3p, adj=8, set=7. New
       2026-11-30 "same happened to me", no table. Not triaged.
-
-- [ ] **BGA #261296** - suggestion "Civilization choice always selects Alchemists as an option"
-      (awaiting). Table 960576742 and nine more, solo, adj=9, set=1. Setup moved the Alchemists to the
-      top of the civ deck for adj=9, a leftover from when 9 was a testing option. Fixed in 79f7908, not
-      deployed: comment on the report after the deploy.
 
 - [ ] **Leads left over from #255108 / #254612** (both shipped in v261107-2229), unverified: the
       Advisors fix was never checked in the studio, and the advisor gets no warning when picking a
@@ -534,3 +507,10 @@ Older detail is in git history of this file.
   Info needed. Recorded without status change: #258518 (F&F set padding, by design, Victoria to
   decide), #260316, #258987, #211277, #260384. #261296 (Alchemists always offered) fixed in 79f7908,
   not deployed. Also added civ set 15 (all expansions, beta). Marker bumped.
+- 2026-12-09: `v261210-0216` deployed (Futurists two different tracks, Automa conquer gives no dice,
+  Alchemists deal, civ set 15, preferences left in the BGA menu after Studio refused the build).
+  #249074, #258818, #259708 Confirmed -> Fixed (the Automa two with an Unblock hint); #261296
+  (suggestion) commented. Duplicate sweep: #241244, #206101, #244421, #225011 (adj 8) and #183509
+  (adj 4), all Futurists same track twice, Open -> Fixed. Not the same bug: #177795, #204596,
+  #160629. Tracked entries removed, leftover leads kept. Next run: Release breakdown of 804617,
+  886346, 791584. Marker bumped.
