@@ -197,6 +197,7 @@ export function getGameAreaHtml(players) {
             <button id="show-settings" class="config-control fa fa-cog fa-2x"> </button>
           </div>
           <div class="settingsControlsHidden" id="settings-controls-container">
+            <div id="settings-preferences-note">${_("Game preferences moved to the Preferences menu")}</div>
           </div>
         </div>
       </div>

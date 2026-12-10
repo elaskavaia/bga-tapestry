@@ -3731,7 +3731,6 @@ export class Game extends Game0Basics {
 
     //$('help-mode-switch').style.display='none';
     this.setupSettings();
-    this.setupPreference();
     //this.setupHelper();
     //this.setupTour();
 
@@ -3751,9 +3750,14 @@ export class Game extends Game0Basics {
       panels[0].parentNode.removeChild(panels[0]);
     }
     dojo.place("player_board_config", "player_boards", "first");
-    for (let index = 150; index <= 151; index++) {
-      const element = $("preference_control_" + index);
-      if (element) dojo.place(element.parentNode.parentNode, "settings-controls-container");
+
+    if (!$("open_preferences_button") && $("ingame_menu")) {
+      const prefs = dojo.create("a", { id: "open_preferences_button", class: "action-button bgabutton bgabutton_gray", innerHTML: _("Open preferences") });
+      this.connect(prefs, "onclick", (e) => {
+        e.stopPropagation(); // the menu closes on any click that reaches the document
+        $("ingame_menu").click();
+      });
+      dojo.place(prefs, "settings-preferences-note", "after");
     }
 
     var but = $("unblock_button");
@@ -3774,14 +3778,6 @@ export class Game extends Game0Basics {
       bug = dojo.create("a", { id: "bug_button", class: "action-button bgabutton bgabutton_gray", innerHTML: "Send BUG", href: url });
     }
     dojo.place(bug, "settings-controls-container", "last");
-  }
-
-  setupPreference() {
-    // controls are moved out of the BGA menu by setupSettings, so the framework does not see their changes
-    dojo.query(".preference_control").connect("onchange", (e) => {
-      const match = e.target.id.match(/^preference_[cf]ontrol_(\d+)$/);
-      if (match) this.bga.userPreferences.set(+match[1], +e.target.value);
-    });
   }
 
   toggleSettings() {
