@@ -160,12 +160,6 @@ player count, per the priority section above.
       also fires during setup, before any income turn is logged, while the card says "At the end of
       your first income turn"; the fix did not change the timing, not checked whether intended.
 
-- [ ] **BGA #258518** - "Testing Fantasies and Futures, and a Standard Game Civ came up at M12". OPEN,
-      `rules`. Table 953035630, 2p, adj=9, set=8 (also 951979832, 954546409). By design: b5e23b5 pads
-      a set below CIV_DECK_MIN with the original civs under it. Set 8 is `alpha` since fab1402 but
-      prod players still create it. Victoria to decide (hide set 8 on prod, stop padding, or say so in
-      the option name); no comment posted.
-
 - [ ] **BGA #260316** - "WEEFOLK expansion: when opponent city all is full, there is no place to place
       cube and stuck". OPEN, `block`. Table 957869676, 2p, adj=9, set=8, MoS and Renaissance keep. Only
       error 851704 `Can't eliminate an active player` (the abandon). Not investigated; F&F has no rules
@@ -514,3 +508,6 @@ Older detail is in git history of this file.
   (adj 4), all Futurists same track twice, Open -> Fixed. Not the same bug: #177795, #204596,
   #160629. Tracked entries removed, leftover leads kept. Next run: Release breakdown of 804617,
   886346, 791584. Marker bumped.
+- 2026-12-09: #258518 (F&F testing set offered an original civ) Open -> Won't fix, Victoria's call:
+  set 8 stays a testing set padded with the original civs (b5e23b5); the comment points to the new
+  All set (15) for a mixed game.
