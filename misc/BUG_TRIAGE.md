@@ -162,8 +162,14 @@ player count, per the priority section above.
 
 - [ ] **BGA #260316** - "WEEFOLK expansion: when opponent city all is full, there is no place to place
       cube and stuck". OPEN, `block`. Table 957869676, 2p, adj=9, set=8, MoS and Renaissance keep. Only
-      error 851704 `Can't eliminate an active player` (the abandon). Not investigated; F&F has no rules
-      doc.
+      error 851704 `Can't eliminate an active player` (the abandon). The server already offers income
+      buildings to replace in a full city (CIV.WEEFOLK.3, `WeefolkTest`). **FIXED 2026-12-09, not
+      deployed**, for the case with no empty plot and no income building either: `Weefolk::giveToken`
+      skips the token with a log line and prompts nobody (Victoria's ruling, recorded in
+      FORMAL_RULES.txt). Tests `WeefolkTest::testFullCityWithNoIncomeBuildingSkipsTheToken`,
+      `testSkippedTokenStillQueuesTheBuildPhase`. Not proven to be what the reporter hit (no table log);
+      untested alternative: the replacement highlight is hidden under the income building sprite.
+      The owner is still asked which opponent gets the token before the skip.
 
 - [ ] **BGA #258987** - "Infiltrator outpost does not share control of territory". OPEN, `rules`. Table
       954812993, 2p, adj=8, set=7, move 261. Card text (adj=8): "both outposts remain upright (control

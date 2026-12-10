@@ -177,6 +177,16 @@ class Weefolk extends AbsCivilization {
             $game->prepareUndoSavepoint();
             return;
         }
+        if (!$game->getCapitalEmptyPlots($opponent_id) && !$game->getCapitalReplacementCells($opponent_id)) {
+            // only landmarks, tokens and impassable plots left: no cell to plant on (FORMAL_RULES CIV.WEEFOLK.3)
+            $game->notifyWithName(
+                "message",
+                clienttranslate('${player_name} has no empty plot and no income building to replace, the player token is not placed'),
+                [],
+                $opponent_id
+            );
+            return;
+        }
         $game->queueBenefitNormal(BE_WEEFOLK_PLOT, $opponent_id, reason_civ($this->civ));
     }
 

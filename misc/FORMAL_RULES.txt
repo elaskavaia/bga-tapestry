@@ -547,6 +547,8 @@ CIV.WEEFOLK.3 A city with no open plot: the opponent chooses the income building
     Ref. Chris Scaffidi and Mike Young (co-designers), QUESTIONS.txt 22 (2026-09): the mat reads
     any building, but replacing a landmark would open plots and complete districts twice, so only
     an income building or a 1 by 1 landmark may be replaced; a reprint would say income building.
+    Impl. With no open plot and no income building to replace either, the token is not placed and
+    nobody is asked; the log says so. Ruled by Victoria (2026-12, BGA #260316).
 CIV.WEEFOLK.4 A finished opponent is still offered a token and plants it: it counts for the WEEFOLK
     scoring, whatever it does for the recipient. With no real opponent (solo) the gift is skipped
     for that income turn; the territory trade (turns 2-4) and the scoring (turn 5) still happen.

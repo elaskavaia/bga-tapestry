@@ -397,6 +397,34 @@ final class WeefolkTest extends TestCase {
         );
     }
 
+    /**
+     * BGA #260316: a full city with no income building to replace had nowhere to take the token and
+     * the placement prompt stalled. The token is skipped and nobody is asked.
+     */
+    function testFullCityWithNoIncomeBuildingSkipsTheToken() {
+        $this->game->fillCity(WeefolkUT::OPPONENT);
+        $this->game->putStructure(WeefolkUT::OPPONENT, BUILDING_LANDMARK, 3, 3, 1);
+        $this->giveToken();
+
+        $this->assertNotContains((string) BE_WEEFOLK_PLOT, $this->game->benefitLabels());
+        $this->assertNull($this->game->getPendingStructure());
+        $this->assertCount(0, $this->game->plantedTokens(WeefolkUT::OWNER));
+        $this->assertContains(
+            '${player_name} has no empty plot and no income building to replace, the player token is not placed',
+            $this->game->notificationTexts()
+        );
+    }
+
+    /** A skipped token does not cost the owner the territory trade of the same turn. */
+    function testSkippedTokenStillQueuesTheBuildPhase() {
+        $this->game->addCard(CARD_TERRITORY, "hand", WeefolkUT::OWNER, 3);
+        $this->game->fillCity(WeefolkUT::OPPONENT);
+        $this->giveToken();
+
+        $this->assertEquals(["civ"], $this->game->benefitLabels());
+        $this->assertTrue($this->game->weefolk()->isBuildPhase($this->game->getCurrentBenefit(CIV_WEEFOLK, "civ")));
+    }
+
     /** With a plot still free the token has no business evicting anyone (FORMAL_RULES CIV.WEEFOLK.3). */
     function testReplacementIsRefusedWhileTheCityHasAnEmptyPlot() {
         $this->expectOutputRegex("/Invalid structure placement cell 6_8 rotation 0/");
