@@ -78,11 +78,12 @@
     "name": "Civilization Set",
     // bit flags: 0b0001 original, 0b0010 Plans & Ploys, 0b0100 Arts & Architecture, 0b1000 Fantasies & Futures
     "values": {
-      // "15": { // 0b1111
-      //   "name": "All (Original + PP + AA + FF)",
-      //   "tmdisplay": "Civilation Set: All",
-      //   "beta": true
-      // },
+      "15": {
+        // 0b1111
+        "name": "All (Original + PP + AA + FF)",
+        "tmdisplay": "Civilation Set: All",
+        "beta": true
+      },
       "7": {
         // 0b0111
         "name": "Original + PP + AA",
