@@ -324,6 +324,34 @@ final class MapTest extends TestCase {
         $this->assertEquals(10, $this->endOfConquer($game, "2_0", MapUT::OPPONENT));
     }
 
+    /**
+     * BGA #258818 / #259708, studio error 804617: the human's last conquer (benefit 73) left
+     * conquer_bonus set and a PSIONICS two-face die, so the Automa's conquer after a trap queued an
+     * "or" die row owned by the Automa, offered to the human and refused as "Wrong player".
+     *
+     * @testWith [1]
+     *           [2]
+     */
+    function testTheAutomaConquerGainsNoDice(int $conquer_bonus) {
+        $game = $this->newGame(1);
+        $game->doAdjustMaterial(1, 9);
+        $game->addOutpostAt(MapUT::OWNER, "2_0");
+        $game->giveOutposts(PLAYER_AUTOMA, 1);
+        $trap = $game->addCard(CARD_TAPESTRY, "hand", MapUT::OWNER, 42);
+        $game->setGameStateValue("conquer_bonus", $conquer_bonus);
+        $game->setConquerDieFaces("red", [0, 1]);
+
+        $game->effect_conquer(PLAYER_AUTOMA, "2_0", ["2_0"], false, null, reason("be", 21));
+        $game->clearCurrentBenefit(140);
+        $game->effect_trap($trap, MapUT::OWNER);
+        $game->clearCurrentBenefit(BE_ANYRES);
+        $game->effect_endOfConquer(PLAYER_AUTOMA);
+
+        $this->assertEquals([MapUT::OWNER], $game->hexOwners("2_0"), "the trap kept the territory");
+        $automa = array_filter($game->benefitQueue(), fn($row) => (int) $row["benefit_player_id"] == PLAYER_AUTOMA);
+        $this->assertEmpty($automa, toJson($game->benefitQueue()));
+    }
+
     // ------------------------------------------------------- action_standup
 
     function testStandingUpFlipsTheOutpostsAndLeavesATokenAlone() {

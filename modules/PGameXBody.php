@@ -13106,6 +13106,11 @@ abstract class PGameXBody extends tapcommon {
                 $this->awardAchievementVP($player_id, $points, reason("achi", clienttranslate("Central island")), $destination);
             }
         }
+        // RULES_AUTOMA: a bot conquer is outpost (and topple) only, never dice
+        if (!$this->isRealPlayer($player_id)) {
+            $this->gamestate->nextState("next");
+            return;
+        }
         // If necessary, need to award both benefits without a choice!
         switch ($this->getGameStateValue("conquer_bonus")) {
             case 2:
@@ -13133,11 +13138,7 @@ abstract class PGameXBody extends tapcommon {
             $this->gamestate->nextState("next");
             return;
         }
-        if ($this->isRealPlayer($player_id)) {
-            $this->gamestate->nextState("conquer_die");
-        } else {
-            $this->gamestate->nextState("next");
-        }
+        $this->gamestate->nextState("conquer_die");
     }
 
     /**

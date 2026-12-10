@@ -152,9 +152,14 @@ player count, per the priority section above.
       both `block`, both solo, adj=9, set=8, Marriage of State and Renaissance keep, Automa level 6 /
       4. Studio error 804617 `Wrong player 1 for benefit choice` (128 events / 5 users, releases
       261107-2229 and 261122-0217, the `action_choose_benefit` owner assert); newer 886346 has the same
-      message (14 events, 2026-12-08/09), not checked to be the same path. Test
-      `tests/Bug258818Test.php` `testAutomaConquerReusesHumansConquerBonusAndSampledDie` (green, pins
-      the bug). Cause: the Automa conquer reuses the human's stale `conquer_bonus` and die faces;
+      message (14 events, 2026-12-08/09), not checked to be the same path, nor 791584 (same message,
+      45 events). **FIXED 2026-12-09, not deployed**: `effect_endOfConquer` returns for a non-real
+      player after the topple award and middle island checks, so a bot gets no dice, barracks or
+      tapestry 30/31 effects. Test `MapTest::testTheAutomaConquerGainsNoDice` (conquer_bonus 1 and 2).
+      Not done: games already stuck keep the Automa-owned row (dropping bot-owned o/a rows in
+      stBenefitManager would unstick them); `conquer_bonus` is never reset after use. Unchecked:
+      `effect_conquer` asks `isTapestryActive(PLAYER_AUTOMA, 30)` when deciding if the human may trap.
+      After deploy: check 804617, 886346, 791584 have no events on the new release. Cause: the Automa conquer reuses the human's stale `conquer_bonus` and die faces;
       `effect_endOfConquer` then queues a both-dice gain for PLAYER_AUTOMA, a PSIONICS two-face die
       makes it an "or" row, `switchPlayer(1)` is a no-op for a bot, so the human is offered it and
       every pick fails the owner assert; F5 restores the same row. The trap is incidental. Rules
