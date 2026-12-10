@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09 (v261210-0216)
+
+- Fixed Alchemists always offered at start (#261296)
+- Fixed Futurists advancing twice on one track (#249074)
+- Fixed solo game stuck after Automa conquer (#258818, #259708)
+- Added "All" civilization set (beta)
+- Preferences moved to the BGA menu
+
 ## 2026-11-21 (v261122-0217)
 
 - Adjustment Civilization Pack v2 (new Alchemists) is now the default
