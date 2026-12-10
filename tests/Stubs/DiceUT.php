@@ -34,7 +34,7 @@ class DiceUT extends GameUT {
     }
 
     function isTapestryActive($player_id, $tapestry_id, $throw = false) {
-        return in_array($tapestry_id, $this->tapestries) ? ["card_type_arg" => $tapestry_id] : null;
+        return in_array($tapestry_id, $this->tapestries) ? ["card_type_arg" => $tapestry_id, "card_location_arg2" => 0] : null;
     }
 
     function stateName(): string {
