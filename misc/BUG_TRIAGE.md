@@ -128,7 +128,7 @@ predates the last deploy and is therefore live.
 
 ## Bug triage last checked
 
-**2026-11-21 20:22 EST** - only triage BGA reports created/updated after this time; bump this line
+**2026-12-09 19:11 EST** - only triage BGA reports created/updated after this time; bump this line
 to `date` at run start after each run.
 
 Reports untouched since before 2026-11-03 are grandfathered: skip the full Open sweep and do not ask
@@ -147,6 +147,61 @@ hypothesis from reading code with no test behind it. Each entry records the cite
 player count, per the priority section above.
 
 ### Priority: Adjustment Civilization Pack (adj=8), plus anything proven to hit it
+
+- [ ] **BGA #258818** "Trap error" and **BGA #259708** "Psionics Softlock" - **CONFIRMED** (2026-12-09),
+      both `block`, both solo, adj=9, set=8, Marriage of State and Renaissance keep, Automa level 6 /
+      4. Studio error 804617 `Wrong player 1 for benefit choice` (128 events / 5 users, releases
+      261107-2229 and 261122-0217, the `action_choose_benefit` owner assert); newer 886346 has the same
+      message (14 events, 2026-12-08/09), not checked to be the same path. Test
+      `tests/Bug258818Test.php` `testAutomaConquerReusesHumansConquerBonusAndSampledDie` (green, pins
+      the bug). Cause: the Automa conquer reuses the human's stale `conquer_bonus` and die faces;
+      `effect_endOfConquer` then queues a both-dice gain for PLAYER_AUTOMA, a PSIONICS two-face die
+      makes it an "or" row, `switchPlayer(1)` is a no-op for a bot, so the human is offered it and
+      every pick fails the owner assert; F5 restores the same row. The trap is incidental. Rules
+      support (absence, not a ruling): RULES_AUTOMA.md "Conquer opponent" gives the whole action as
+      "Place an outpost from the Automa's supply on the chosen territory and topple your outpost, or
+      the Automa's outpost if you play a trap." - no dice. Proposed fix: no conquer dice for a
+      non-real player in `effect_endOfConquer`; optionally drop o/a rows owned by a bot in
+      stBenefitManager so stuck games continue.
+
+- [ ] **BGA #249074** - "Futurists can advance on the same track twice". **CONFIRMED** (2026-12-09), 3
+      votes, `rules`. Tables 928421757, 955820877 (4p, adj=9, set=7), 952794116 (5p, adj=8, set=8,
+      midgame gain). Card text (`description@a4a8`): "you may advance on up to two different tracks by
+      exactly 4 spaces". Test `tests/Bug249074Test.php` `testSameTrackJumpedTwice` (green, pins the
+      bug); `BenefitChoiceTest::testFuturistsSecondChoiceStillOffersTheJumpedTrack` also pins it. Cause:
+      `Futurists::setupCiv` queues 601 between the two choices to remove the first track, but `case
+      601` in `PGameXBody` is a no-op. Fix: make 601 drop the chosen jump from the next "or" row, or
+      queue the second choice after the first resolves.
+
+- [ ] **BGA #258518** - "Testing Fantasies and Futures, and a Standard Game Civ came up at M12". OPEN,
+      `rules`. Table 953035630, 2p, adj=9, set=8 (also 951979832, 954546409). By design: b5e23b5 pads
+      a set below CIV_DECK_MIN with the original civs under it. Set 8 is `alpha` since fab1402 but
+      prod players still create it. Victoria to decide (hide set 8 on prod, stop padding, or say so in
+      the option name); no comment posted.
+
+- [ ] **BGA #260316** - "WEEFOLK expansion: when opponent city all is full, there is no place to place
+      cube and stuck". OPEN, `block`. Table 957869676, 2p, adj=9, set=8, MoS and Renaissance keep. Only
+      error 851704 `Can't eliminate an active player` (the abandon). Not investigated; F&F has no rules
+      doc.
+
+- [ ] **BGA #258987** - "Infiltrator outpost does not share control of territory". OPEN, `rules`. Table
+      954812993, 2p, adj=8, set=7, move 261. Card text (adj=8): "both outposts remain upright (control
+      of the territory is shared)". Reporter could not conquer or explore from it and it did not score.
+      No errors. Lead, untested.
+
+- [ ] **BGA #258361** - "the interface keeps attempting to remove one of my worker resources
+      erroneously". INFO NEEDED (2026-12-09), `rules`. Table 945202928, 3p, adj=8, set=7, moves 453 /
+      469. 8 workers shown as 7 at turn start, F5 no, replaying history fixes it. No errors. Asked which
+      civs and where the 7 shows.
+
+- [ ] **BGA #211277** - Urban Planners, second landmark vanished ("attempts to place the landmark which
+      is already placed, skipping"). OPEN, 2 votes, `action`. Table 819958960, 3p, adj=8, set=7. New
+      2026-11-30 "same happened to me", no table. Not triaged.
+
+- [ ] **BGA #261296** - suggestion "Civilization choice always selects Alchemists as an option"
+      (awaiting). Table 960576742 and nine more, solo, adj=9, set=1. Setup moved the Alchemists to the
+      top of the civ deck for adj=9, a leftover from when 9 was a testing option. Fixed in 79f7908, not
+      deployed: comment on the report after the deploy.
 
 - [ ] **Leads left over from #255108 / #254612** (both shipped in v261107-2229), unverified: the
       Advisors fix was never checked in the studio, and the advisor gets no warning when picking a
@@ -255,6 +310,11 @@ player count, per the priority section above.
 
 The highest-voted defects on the tracker, but every table cited on them ran a deprecated
 Civilization Adjustments value, so they queue behind the Pack ones above. Still real reports.
+
+- [ ] **BGA #260384** - "when i placed my pole i couldnt select a resouce". OPEN, `block`. Table
+      958097714, 3p, **adj=2**, set=1. Studio error 877642 `getUniqueValue` more than one row for
+      `card_location='land_-1_-2' AND card_type='7'` (13 events, 2026-12-04), same family as 756235
+      (`land_0_-1` type 7). Not investigated.
 
 - [ ] **BGA #118067** - "Forced to play dystopia with no buildings remaining". OPEN, 12 votes,
       `block`. Table 487565028, 2 players, Mar 2024. Options: **adj=4** (experimental Nov 2022, removed
@@ -459,3 +519,9 @@ Older detail is in git history of this file.
   that copied Wartime Economy, the owner lost the effect) Open -> Fixed, BGA template; the clone
   replacement is what 26dbe27 removed. #218648 recorded as a lead (Spies 193 path). Marker not
   bumped.
+- 2026-12-09: No new tag (live 261122-0217), nothing Waiting for deploy. 10 reports changed since the
+  marker. #249074 (Futurists same track twice) and #258818 / #259708 (solo Automa conquer, error
+  804617) Open -> Confirmed, BGA template, tests `Bug249074Test`, `Bug258818Test`. #258361 Open ->
+  Info needed. Recorded without status change: #258518 (F&F set padding, by design, Victoria to
+  decide), #260316, #258987, #211277, #260384. #261296 (Alchemists always offered) fixed in 79f7908,
+  not deployed. Also added civ set 15 (all expansions, beta). Marker bumped.
